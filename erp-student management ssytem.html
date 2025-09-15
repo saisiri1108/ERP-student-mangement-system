@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>College Management System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    background: #f4f4f4;
+    display: flex;
+  }
+  header {
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 15px;
+    text-align: center;
+  }
+  .sidebar {
+    width: 200px;
+    background: #333;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .sidebar h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+  .sidebar button {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sidebar button:hover {
+    background: #777;
+  }
+  .container {
+    flex-grow: 1;
+    background: #ffffff;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 800px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+  }
+  section { display: none; border-radius: 10px; padding: 20px; }
+  .active { display: block; }
+  input, select, textarea {
+    width: 95%; padding: 10px; margin: 8px 0;
+    border: 1px solid #ccc; border-radius: 5px;
+  }
+  button.submit-btn {
+    margin: 8px 0; padding: 10px 20px;
+    background: #555; color: #fff; border: none;
+    border-radius: 5px; cursor: pointer;
+  }
+  button.submit-btn:hover { background: #777; }
+  .profile-img {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 2px solid #555; object-fit: cover;
+  }
+  .logout { background: #e57373; color: white; }
+  /* Section Backgrounds with Emojis */
+  #registerSection { background: #dcedc8 url('https://emoji.gg/assets/emoji/5104_smiling_face_with_sunglasses.png') no-repeat right bottom; background-size: 40px; }
+  #loginSection { background: #bbdefb url('https://emoji.gg/assets/emoji/5154_happy_face.png') no-repeat right bottom; background-size: 40px; }
+  #profileSection { background: #ffe0b2 url('https://emoji.gg/assets/emoji/5094_winking_face.png') no-repeat right bottom; background-size: 40px; }
+  #admissionsSection { background: #e1bee7 url('https://emoji.gg/assets/emoji/5103_grinning_face.png') no-repeat right bottom; background-size: 40px; }
+  #studentsSection { background: #c5cae9 url('https://emoji.gg/assets/emoji/5126_check_mark.png') no-repeat right bottom; background-size: 40px; }
+  #feesSection { background: #b2dfdb url('https://emoji.gg/assets/emoji/5084_money_with_wings.png') no-repeat right bottom; background-size: 40px; }
+  #hostelSection { background: #f8bbd0 url('https://emoji.gg/assets/emoji/5149_house.png') no-repeat right bottom; background-size: 40px; }
+  #updateSection { background: #ffe4e1 url('https://emoji.gg/assets/emoji/5082_writing_hand.png') no-repeat right bottom; background-size: 40px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h3>Menu</h3>
+  <button onclick="showSection('registerSection')">Register</button>
+  <button onclick="showSection('loginSection')">Login</button>
+  <button onclick="openModule('admissions')" >Add Student</button>
+  <button onclick="openModule('students')" >View Students</button>
+  <button onclick="showSection('updateSection')">Update Student</button>
+</div>
+
+<div class="container">
+
+  <!-- Registration -->
+  <section id="registerSection" class="active">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <input type="text" id="regUser" placeholder="Username" required>
+      <input type="email" id="regEmail" placeholder="Email" required>
+      <input type="tel" id="regPhone" placeholder="Phone Number" required>
+      <input type="password" id="regPass" placeholder="Password" required>
+      <input type="password" id="regConfirm" placeholder="Confirm Password" required>
+      <select id="regRole">
+        <option value="student">Student</option>
+        <option value="admin">Admin</option>
+      </select>
+      <label>Upload Profile Image:</label>
+      <input type="file" id="regImage" accept="image/*" required>
+      <img id="previewImage" class="profile-img" style="display:none;">
+      <button type="submit" class="submit-btn">Register</button>
+    </form>
+    <p>Already registered? <a href="#" onclick="showSection('loginSection')">Login here</a></p>
+  </section>
+
+  <!-- Login -->
+  <section id="loginSection">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="text" id="loginUser" placeholder="Username" required>
+      <input type="password" id="loginPass" placeholder="Password" required>
+      <button type="submit" class="submit-btn">Login</button>
+    </form>
+    <p>Not registered yet? <a href="#" onclick="showSection('registerSection')">Register here</a></p>
+  </section>
+
+  <!-- Profile -->
+  <section id="profileSection">
+    <h2>Welcome, <span id="profileName"></span> (<span id="profileRole"></span>)</h2>
+    <img id="profileImage" class="profile-img"><br><br>
+    <button onclick="openModule('admissions')" class="submit-btn">Admissions</button>
+    <button onclick="openModule('students')" class="submit-btn">Students</button>
+    <button onclick="openModule('fees')" class="submit-btn">Fees</button>
+    <button onclick="openModule('hostel')" class="submit-btn">Hostel</button>
+    <button class="logout submit-btn" onclick="logout()">Logout</button>
+  </section>
+
+  <!-- Admissions -->
+  <section id="admissionsSection">
+    <h2>Admissions Form</h2>
+    <form id="admissionForm">
+      <input type="text" placeholder="Student Name" required>
+      <input type="text" placeholder="Registration Number" required>
+      <input type="text" placeholder="Department" required>
+      <input type="number" placeholder="Year" required>
+      <button type="submit" class="submit-btn">Add Student</button>
+    </form>
+    <button onclick="backToProfile()" class="submit-btn">? Back</button>
+  </section>
+
+  <!-- Students -->
+  <section id="studentsSection">
+    <h2>Students Records</h2>
+    <div id="studentsList"></div>
+    <button onclick="backToProfile()" class="submit-btn">? Back</button>
+  </section>
+
+  <!-- Fees -->
+  <section id="feesSection">
+    <h2>Fees Management</h2>
+    <form id="feesForm">
+      <input type="text" placeholder="Student Registration No" required>
+      <input type="number" placeholder="Amount" required>
+      <button type="submit" class="submit-btn">Pay Fees</button>
+    </form>
+    <button onclick="backToProfile()" class="submit-btn">? Back</button>
+  </section>
+
+  <!-- Hostel -->
+  <section id="hostelSection">
+    <h2>Hostel Management</h2>
+    <form id="hostelForm">
+      <input type="text" placeholder="Student Registration No" required>
+      <input type="text" placeholder="Room No" required>
+      <select id="roomType">
+        <option value="single">Single</option>
+        <option value="shared">Shared</option>
+      </select>
+      <button type="submit" class="submit-btn">Assign Room</button>
+    </form>
+    <button onclick="backToProfile()" class="submit-btn">? Back</button>
+  </section>
+
+  <!-- Update Student -->
+  <section id="updateSection">
+    <h2>Update Student</h2>
+    <form id="updateForm">
+      <input type="text" id="updRegno" placeholder="Enter Registration Number" required>
+      <button type="button" onclick="loadStudent()" class="submit-btn">Load Student</button>
+      <div id="updateFields" style="display:none;">
+        <input type="text" id="updName" placeholder="Name" required>
+        <input type="text" id="updDept" placeholder="Department" required>
+        <input type="number" id="updYear" placeholder="Year" required>
+        <button type="submit" class="submit-btn">Update Student</button>
+      </div>
+    </form>
+    <button onclick="backToProfile()" class="submit-btn">? Back</button>
+  </section>
+
+</div>
+
+<script>
+  if(!localStorage.getItem("users")) localStorage.setItem("users","[]");
+  if(!localStorage.getItem("admissions")) localStorage.setItem("admissions","[]");
+  if(!localStorage.getItem("fees")) localStorage.setItem("fees","[]");
+  if(!localStorage.getItem("hostel")) localStorage.setItem("hostel","[]");
+  let currentUser = null;
+
+  document.getElementById("regImage").addEventListener("change", e=>{
+    const file = e.target.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        document.getElementById("previewImage").src = reader.result;
+        document.getElementById("previewImage").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById("registerForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const username = document.getElementById("regUser").value;
+    const email = document.getElementById("regEmail").value;
+    const phone = document.getElementById("regPhone").value;
+    const password = document.getElementById("regPass").value;
+    const confirm = document.getElementById("regConfirm").value;
+    const role = document.getElementById("regRole").value;
+    const file = document.getElementById("regImage").files[0];
+
+    if(password !== confirm){ alert("Passwords do not match"); return; }
+
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      let users = JSON.parse(localStorage.getItem("users"));
+      if(users.find(u=>u.username===username)){ alert("User exists"); return; }
+      users.push({username,email,phone,password,role,image:reader.result});
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Registration successful");
+      showSection("loginSection");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const username = document.getElementById("loginUser").value;
+    const password = document.getElementById("loginPass").value;
+    const users = JSON.parse(localStorage.getItem("users"));
+    const user = users.find(u=>u.username===username && u.password===password);
+    if(user){
+      currentUser=user;
+      document.getElementById("profileName").textContent=user.username;
+      document.getElementById("profileRole").textContent=user.role;
+      document.getElementById("profileImage").src=user.image;
+      showSection("profileSection");
+    } else alert("Invalid credentials");
+  });
+
+  document.getElementById("admissionForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const form = e.target;
+    const name = form[0].value;
+    const regno = form[1].value;
+    const dept = form[2].value;
+    const year = form[3].value;
+    let admissions = JSON.parse(localStorage.getItem("admissions"));
+    if(admissions.find(a=>a.regno===regno)){
+      alert("Registration Number already exists.");
+      return;
+    }
+    admissions.push({name, regno, dept, year});
+    localStorage.setItem("admissions", JSON.stringify(admissions));
+    alert("Student added to admissions");
+    form.reset();
+  });
+
+  document.getElementById("feesForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const form = e.target;
+    const studentId = form[0].value;
+    const amount = form[1].value;
+    let fees = JSON.parse(localStorage.getItem("fees"));
+    fees.push({studentId, amount});
+    localStorage.setItem("fees", JSON.stringify(fees));
+    alert("Fees updated");
+    form.reset();
+  });
+
+  document.getElementById("hostelForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const form = e.target;
+    const studentId = form[0].value;
+    const roomNo = form[1].value;
+    const roomType = document.getElementById("roomType").value;
+    let hostel = JSON.parse(localStorage.getItem("hostel"));
+    hostel.push({studentId, roomNo, roomType});
+    localStorage.setItem("hostel", JSON.stringify(hostel));
+    alert("Hostel assigned");
+    form.reset();
+  });
+
+  document.getElementById("updateForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const regno = document.getElementById("updRegno").value;
+    const name = document.getElementById("updName").value;
+    const dept = document.getElementById("updDept").value;
+    const year = document.getElementById("updYear").value;
+    let admissions = JSON.parse(localStorage.getItem("admissions"));
+    const index = admissions.findIndex(a=>a.regno===regno);
+    if(index !== -1){
+      admissions[index] = {name, regno, dept, year};
+      localStorage.setItem("admissions", JSON.stringify(admissions));
+      alert("Student updated successfully");
+      document.getElementById("updateFields").style.display = "none";
+      document.getElementById("updateForm").reset();
+    } else {
+      alert("Student not found");
+    }
+  });
+
+  function loadStudent(){
+    const regno = document.getElementById("updRegno").value;
+    let admissions = JSON.parse(localStorage.getItem("admissions"));
+    const student = admissions.find(a=>a.regno===regno);
+    if(student){
+      document.getElementById("updName").value = student.name;
+      document.getElementById("updDept").value = student.dept;
+      document.getElementById("updYear").value = student.year;
+      document.getElementById("updateFields").style.display = "block";
+    } else {
+      alert("Student not found");
+      document.getElementById("updateFields").style.display = "none";
+    }
+  }
+
+  function logout(){ currentUser=null; showSection("loginSection"); }
+  function showSection(id){
+    document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+  function openModule(module){
+    showSection(module+"Section");
+    if(module==="students"){
+      const studentsList = document.getElementById("studentsList");
+      studentsList.innerHTML = "<h3>Admissions</h3>";
+      const admissions = JSON.parse(localStorage.getItem("admissions"));
+      if(admissions.length>0){
+        admissions.forEach((a,i)=>{
+          const name = a.name || "N/A";
+          const regno = a.regno || "N/A";
+          const dept = a.dept || "N/A";
+          const year = a.year || "N/A";
+          studentsList.innerHTML += `<p>${i+1}. Name: ${name}, Reg No: ${regno}, Dept: ${dept}, Year: ${year}</p>`;
+        });
+      } else studentsList.innerHTML += "<p>No admissions data.</p>";
+
+      studentsList.innerHTML += "<h3>Fees</h3>";
+      const fees = JSON.parse(localStorage.getItem("fees"));
+      if(fees.length>0){
+        fees.forEach((f,i)=>{
+          const studentId = f.studentId || "N/A";
+          const amount = f.amount || "N/A";
+          studentsList.innerHTML += `<p>${i+1}. Student Reg No: ${studentId}, Amount: ${amount}</p>`;
+        });
+      } else studentsList.innerHTML += "<p>No fees data.</p>";
+
+      studentsList.innerHTML += "<h3>Hostel</h3>";
+      const hostel = JSON.parse(localStorage.getItem("hostel"));
+      if(hostel.length>0){
+        hostel.forEach((h,i)=>{
+          const studentId = h.studentId || "N/A";
+          const roomNo = h.roomNo || "N/A";
+          const roomType = h.roomType || "N/A";
+          studentsList.innerHTML += `<p>${i+1}. Student Reg No: ${studentId}, Room No: ${roomNo}, Room Type: ${roomType}</p>`;
+        });
+      } else studentsList.innerHTML += "<p>No hostel data.</p>";
+    }
+  }
+  function backToProfile(){ showSection("profileSection"); }
+</script>
+
+</body>
+</html>
